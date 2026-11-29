@@ -68,7 +68,7 @@ llxHeader('', $title, $helpUrl);
 print load_fiche_titre($title, '', 'dolicomptaexpert_color@dolicomptaexpert');
 
 $client = new DoliComptaExpertClient($db);
-$nbClients = $client->fetchAll('t.label', 'ASC', 0, 0, '');
+$nbClients = $client->fetchAllVisible($user, '');
 
 if ($nbClients < 0) {
 	setEventMessages($client->error, null, 'errors');
@@ -85,8 +85,21 @@ if ($nbClients < 0) {
 	print '<th>'.$langs->transnoentities('DoliComptaExpertClientUrl').'</th>';
 	print '<th class="center">'.$langs->transnoentities('Status').'</th>';
 	print '<th class="center">'.$langs->transnoentities('DoliComptaExpertClientLastSync').'</th>';
+	print '<th class="center">'.$langs->transnoentities('DoliComptaExpertUpToDate').'</th>';
 	print '<th class="center">'.$langs->transnoentities('Action').'</th>';
 	print '</tr>';
+
+	// Batch queries to avoid N+1: pending deadlines and last cache fetch per dossier
+	$pendingDeadlines = array();
+	$sqlPending = 'SELECT fk_client, COUNT(rowid) as nb FROM '.$db->prefix().'dolicomptaexpert_deadline';
+	$sqlPending .= ' WHERE status = 0 GROUP BY fk_client';
+	$resultPending = $db->query($sqlPending);
+	if ($resultPending) {
+		while ($objPending = $db->fetch_object($resultPending)) {
+			$pendingDeadlines[(int) $objPending->fk_client] = (int) $objPending->nb;
+		}
+	}
+	$nowSqlDate = dol_print_date(dol_now(), '%Y-%m-%d %H:%M:%S');
 
 	foreach ($client->lines as $clientLine) {
 		print '<tr class="oddeven">';
@@ -95,6 +108,17 @@ if ($nbClients < 0) {
 		print '<td>'.dolPrintText($clientLine->dolibarr_url).'</td>';
 		print '<td class="center">'.$client->getLibStatus((int) $clientLine->status).' '.img_picto('', dolicomptaexpert_client_status_picto((int) $clientLine->status)).'</td>';
 		print '<td class="center">'.($clientLine->last_sync ? dol_print_date($db->jdate($clientLine->last_sync), 'dayhour') : '').'</td>';
+		$nbPending = $pendingDeadlines[(int) $clientLine->rowid] ?? 0;
+		$isUpToDate = ((int) $clientLine->status == 1 && $nbPending == 0);
+		print '<td class="center">';
+		if ($isUpToDate) {
+			print '<span class="dolicomptaexpert-badge dolicomptaexpert-badge-ok">'.$langs->transnoentities('DoliComptaExpertUpToDate').'</span>';
+		} elseif ($nbPending > 0) {
+			print '<span class="dolicomptaexpert-badge dolicomptaexpert-badge-warn">'.((int) $nbPending).' '.$langs->transnoentities('DoliComptaExpertPendingDeadlines').'</span>';
+		} else {
+			print '<span class="dolicomptaexpert-badge dolicomptaexpert-badge-ko">'.$langs->transnoentities('DoliComptaExpertClientStatusError').'</span>';
+		}
+		print '</td>';
 		print '<td class="center">';
 		print '<a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?action=ping&id='.((int) $clientLine->rowid).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertPingTest').'</a>';
 		print '</td>';

@@ -57,8 +57,22 @@ function dolicomptaexpert_prepare_head(array $params): array
 		$i++;
 	}
 
+	if ($user->hasRight('dolicomptaexpert', 'fec', 'write')) {
+		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/fec.php?id='.$id;
+		$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabFec');
+		$head[$i][2] = 'fec';
+		$i++;
+	}
+
+	if ($user->hasRight('dolicomptaexpert', 'letter', 'write')) {
+		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php?id='.$id;
+		$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabLetters');
+		$head[$i][2] = 'letters';
+		$i++;
+	}
+
 	if ($user->hasRight('dolicomptaexpert', 'revision', 'write')) {
-		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/revision.php?id='.$id;
+		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/revision/revision.php?id='.$id;
 		$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabRevision');
 		$head[$i][2] = 'revision';
 		$i++;

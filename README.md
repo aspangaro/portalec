@@ -53,3 +53,30 @@ docs/           Contrat d'API avec le module client AccountancyToolbox
 Voir [docs/CLIENT_API_CONTRACT.md](docs/CLIENT_API_CONTRACT.md) : endpoints `portal/ping`,
 `portal/indicators`, `portal/declaration`, `export/fec`, et vérification des en-têtes
 HMAC `X-Portal-*`.
+
+## v0.2 — Cabinet (GI) features
+
+The firm itself uses a classic Dolibarr as internal management, hosting the portal module:
+
+- **Accès collaborateurs par dossier** : chaque dossier peut être affecté à un
+  collaborateur (comme les commerciaux d'un tiers). Un collaborateur ne voit que ses
+  dossiers (ou ceux des tiers dont il est commercial). Voir `canBeAccessedBy()` /
+  `fetchAllVisible()` dans `class/dolicomptaexpertclient.class.php`.
+- **Widgets d'accueil** : `core/boxes/` — mes dossiers (avec statut à jour / échéances à
+  traiter), prochaines échéances, prochaines échéances juridiques.
+- **Échéances** : `deadlines.php` agrège les échéances fiscales de tous les dossiers
+  (TVA CA3, IS, CFE, CVAE, DAS2) avec la répartition client/cabinet, marquage
+  transmis/réalisé, et poussée de la référence de déclaration vers le Dolibarr client.
+- **Lettres de mission** : `letters.php` — création préremplie avec un snapshot des
+  indicateurs du dossier, génération ODT (`doctemplates/letter_of_mission.odt`,
+  placeholders `{CLIENT_NAME}`, `{CA_CURRENT}`, ...), suivi brouillon → généré → envoyé → signé.
+- **Juridique** : `legal.php` — suivi statuts, AG, capital, dirigeants, dépôts RCS avec
+  prochaine échéance.
+- **Déclarations** : la transmission au client suit la répartition des échéances (dossier
+  du cabinet) via `POST portal/declaration`.
+- **Révision** : sous-dossier `revision/` — cycle de révision par dossier et télédéclaration.
+- **FEC** : onglet `tabs/fec.php` — import d'un FEC standard (18 colonnes, tabulé) pour
+  les clients non Dolibarr ou pour initialiser un dossier venant d'un autre logiciel ;
+  balance et écritures consultables page par page.
+- **Thème** : couleurs du site DoliComptaPlus (teal #004D40, vert #4CAF50) via
+  `css/dolicomptaexpert.css.php`.

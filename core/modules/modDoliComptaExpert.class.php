@@ -72,7 +72,7 @@ class modDoliComptaExpert extends DolibarrModules
 		$this->editor_squarred_logo = 'inoveaconseil@dolicomptaexpert';
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated' or a version string like 'x.y.z'
-		$this->version = '0.1.0';
+		$this->version = '0.2.0';
 
 		// Key used in llx_const table to save module status enabled/disabled
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
@@ -81,10 +81,14 @@ class modDoliComptaExpert extends DolibarrModules
 		$this->picto = 'dolicomptaexpert_color@dolicomptaexpert';
 
 		// Define some features supported by module
-		$this->module_parts = array();
+		$this->module_parts = array(
+			'css' => array(
+				'/dolicomptaexpert/css/dolicomptaexpert.css.php',
+			),
+		);
 
 		// Data directories to create when module is enabled
-		$this->dirs = array('/dolicomptaexpert/temp');
+				$this->dirs = array('/dolicomptaexpert/temp', '/dolicomptaexpert/fec', '/dolicomptaexpert/letters');
 
 		// Config pages
 		$this->config_page_url = array('setup.php@dolicomptaexpert');
@@ -121,8 +125,13 @@ class modDoliComptaExpert extends DolibarrModules
 		// Dictionaries
 		$this->dictionaries = array();
 
-		// Boxes/Widgets
-		$this->boxes = array();
+		// Boxes/Widgets: home widgets showing the dossiers of the logged
+		// collaborator and their upcoming deadlines
+		$this->boxes = array(
+			0 => array('file' => 'box_dolicomptaexpert_myclients.php@dolicomptaexpert', 'note' => 'DoliComptaExpertBoxMyClients', 'enabledbydefaulton' => 'Home'),
+			1 => array('file' => 'box_dolicomptaexpert_deadlines.php@dolicomptaexpert', 'note' => 'DoliComptaExpertBoxDeadlines', 'enabledbydefaulton' => 'Home'),
+			2 => array('file' => 'box_dolicomptaexpert_legal.php@dolicomptaexpert', 'note' => 'DoliComptaExpertBoxLegal', 'enabledbydefaulton' => 'Home'),
+		);
 
 		// Cronjobs: periodic refresh of client indicators cache
 		$datestart = dol_now();
@@ -174,6 +183,30 @@ class modDoliComptaExpert extends DolibarrModules
 		$this->rights[$r][0] = $this->numero.sprintf('%02d', $r + 1);
 		$this->rights[$r][1] = 'Manage revisions and teledeclaration';
 		$this->rights[$r][4] = 'revision';
+		$this->rights[$r][5] = 'write';
+		$r++;
+
+		$this->rights[$r][0] = $this->numero.sprintf('%02d', $r + 1);
+		$this->rights[$r][1] = 'Manage deadlines of client dossiers';
+		$this->rights[$r][4] = 'deadline';
+		$this->rights[$r][5] = 'write';
+		$r++;
+
+		$this->rights[$r][0] = $this->numero.sprintf('%02d', $r + 1);
+		$this->rights[$r][1] = 'Generate and manage letters of mission';
+		$this->rights[$r][4] = 'letter';
+		$this->rights[$r][5] = 'write';
+		$r++;
+
+		$this->rights[$r][0] = $this->numero.sprintf('%02d', $r + 1);
+		$this->rights[$r][1] = 'Manage the legal tracking of client dossiers';
+		$this->rights[$r][4] = 'legal';
+		$this->rights[$r][5] = 'write';
+		$r++;
+
+		$this->rights[$r][0] = $this->numero.sprintf('%02d', $r + 1);
+		$this->rights[$r][1] = 'Import FEC files into dossiers';
+		$this->rights[$r][4] = 'fec';
 		$this->rights[$r][5] = 'write';
 		$r++;
 
@@ -238,10 +271,58 @@ class modDoliComptaExpert extends DolibarrModules
 		$this->menu[$r] = array(
 			'fk_menu' => 'fk_mainmenu=dolicomptaexpert',
 			'type' => 'left',
+			'titre' => 'DoliComptaExpertMenuDeadlines',
+			'mainmenu' => 'dolicomptaexpert',
+			'leftmenu' => 'dolicomptaexpert_deadlines',
+			'url' => '/dolicomptaexpert/deadlines.php',
+			'langs' => 'dolicomptaexpert@dolicomptaexpert',
+			'position' => 125,
+			'enabled' => 'isModEnabled("dolicomptaexpert")',
+			'perms' => '$user->hasRight("dolicomptaexpert", "read")',
+			'target' => '',
+			'user' => 0,
+		);
+		$r++;
+
+		$this->menu[$r] = array(
+			'fk_menu' => 'fk_mainmenu=dolicomptaexpert',
+			'type' => 'left',
+			'titre' => 'DoliComptaExpertMenuLetters',
+			'mainmenu' => 'dolicomptaexpert',
+			'leftmenu' => 'dolicomptaexpert_letters',
+			'url' => '/dolicomptaexpert/letters.php',
+			'langs' => 'dolicomptaexpert@dolicomptaexpert',
+			'position' => 127,
+			'enabled' => 'isModEnabled("dolicomptaexpert")',
+			'perms' => '$user->hasRight("dolicomptaexpert", "letter", "write")',
+			'target' => '',
+			'user' => 0,
+		);
+		$r++;
+
+		$this->menu[$r] = array(
+			'fk_menu' => 'fk_mainmenu=dolicomptaexpert',
+			'type' => 'left',
+			'titre' => 'DoliComptaExpertMenuLegal',
+			'mainmenu' => 'dolicomptaexpert',
+			'leftmenu' => 'dolicomptaexpert_legal',
+			'url' => '/dolicomptaexpert/legal.php',
+			'langs' => 'dolicomptaexpert@dolicomptaexpert',
+			'position' => 128,
+			'enabled' => 'isModEnabled("dolicomptaexpert")',
+			'perms' => '$user->hasRight("dolicomptaexpert", "legal", "write")',
+			'target' => '',
+			'user' => 0,
+		);
+		$r++;
+
+		$this->menu[$r] = array(
+			'fk_menu' => 'fk_mainmenu=dolicomptaexpert',
+			'type' => 'left',
 			'titre' => 'DoliComptaExpertMenuRevisions',
 			'mainmenu' => 'dolicomptaexpert',
 			'leftmenu' => 'dolicomptaexpert_revisions',
-			'url' => '/dolicomptaexpert/revision_list.php',
+			'url' => '/dolicomptaexpert/revision/revision_list.php',
 			'langs' => 'dolicomptaexpert@dolicomptaexpert',
 			'position' => 130,
 			'enabled' => 'isModEnabled("dolicomptaexpert")',

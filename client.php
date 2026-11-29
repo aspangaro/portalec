@@ -52,6 +52,8 @@ if ($id > 0 && $object->fetch($id) <= 0) {
 	$langs->load('errors');
 	setEventMessages($langs->transnoentities('ErrorRecordNotFound'), null, 'errors');
 	$id = 0;
+} elseif ($id > 0 && !$object->canBeAccessedBy($user)) {
+	accessforbidden();
 }
 
 // Security: to edit, the write permission on clients is required
@@ -70,6 +72,10 @@ if ($cancel) {
 if ($action == 'add' || $action == 'update') {
 	$object->label = GETPOST('label', 'alphanohtml');
 	$object->siret = GETPOST('siret', 'alphanohtml');
+	$object->type = GETPOST('type', 'aZ09') == 'fec' ? 'fec' : 'dolibarr';
+	$object->fk_user_collab = GETPOSTINT('fk_user_collab') ?: null;
+	$object->fiscalyear_start = GETPOST('fiscalyear_start', 'alphanohtml');
+	$object->fiscalyear_end = GETPOST('fiscalyear_end', 'alphanohtml');
 	$object->dolibarr_url = GETPOST('dolibarr_url', 'url');	// must be https and will be forced by the connector
 	$object->api_user_login = GETPOST('api_user_login', 'alphanohtml');
 	$object->fk_soc = GETPOSTINT('fk_soc') ?: null;
@@ -161,6 +167,23 @@ if ($action == 'create' || $action == 'edit') {
 	print '<input type="text" name="siret" value="'.dolPrintHTMLForAttribute($object->siret).'">';
 	print '</td></tr>';
 
+	print '<tr><td>'.$langs->transnoentities('Type').'</td><td>';
+	print $form->selectarray('type', array('dolibarr' => 'Dolibarr + AccountancyToolbox', 'fec' => $langs->transnoentities('DoliComptaExpertTypeFec')), (string) ($object->type ?: 'dolibarr'));
+	print '</td></tr>';
+
+	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertCollaborator').'</td><td>';
+	print $form->select_dolusers((int) ($object->fk_user_collab ?? 0), 'fk_user_collab', 1, null, 0, '', 0, 'minwidth200');
+	print ' '.info_admin($langs->transnoentities('DoliComptaExpertCollaboratorHelp'), 0, 1);
+	print '</td></tr>';
+
+	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertPeriodStart').'</td><td>';
+	print '<input type="date" name="fiscalyear_start" value="'.dolPrintHTMLForAttribute($object->fiscalyear_start ?? '').'">';
+	print '</td></tr>';
+
+	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertPeriodEnd').'</td><td>';
+	print '<input type="date" name="fiscalyear_end" value="'.dolPrintHTMLForAttribute($object->fiscalyear_end ?? '').'">';
+	print '</td></tr>';
+
 	print '<tr><td class="fieldrequired">'.$langs->transnoentities('DoliComptaExpertClientUrl').'</td><td>';
 	print '<input class="minwidth300" type="url" name="dolibarr_url" placeholder="https://client.example.com" value="'.dolPrintHTMLForAttributeUrl($object->dolibarr_url).'">';
 	print '</td></tr>';
@@ -210,7 +233,14 @@ if ($action == 'create' || $action == 'edit') {
 
 	print '<tr><td class="titlefield">'.$langs->transnoentities('DoliComptaExpertClientRef').'</td><td>'.dolPrintLabel($object->ref).'</td></tr>';
 	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertClientLabel').'</td><td>'.dolPrintLabel($object->label).'</td></tr>';
-	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertClientUrl').'</td><td>'.dolPrintText($object->dolibarr_url).'</td></tr>';
+	print '<tr><td>'.$langs->transnoentities('Type').'</td><td>'.($object->type == 'fec' ? $langs->transnoentities('DoliComptaExpertTypeFec') : 'Dolibarr + AccountancyToolbox').'</td></tr>';
+	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertClientUrl').'</td><td>'.dolPrintText($object->dolibarr_url ?? '').'</td></tr>';
+	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertCollaborator').'</td><td>';
+	$fetchedCollab = new User($db);
+	if (!empty($object->fk_user_collab) && $fetchedCollab->fetch((int) $object->fk_user_collab) > 0) {
+		print $fetchedCollab->getNomUrl(1);
+	}
+	print '</td></tr>';
 	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertClientStatus').'</td><td>'.$object->getLibStatus($object->status).' '.img_picto('', dolicomptaexpert_client_status_picto($object->status)).'</td></tr>';
 	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertClientLastSync').'</td><td>'.($object->last_sync ? dol_print_date($object->last_sync, 'dayhour') : $langs->transnoentities('Never')).'</td></tr>';
 

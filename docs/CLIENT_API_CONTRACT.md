@@ -82,3 +82,24 @@ The technical user must be granted, on the client Dolibarr:
 - Ledger / trial balance: short TTL (default 300 s), always page-by-page.
 - After any write (lettering, declaration push), the portal clears the related
   cache entries for that client only.
+
+## 6. Deadlines endpoint (added in portal v0.2)
+
+### GET /accountancytoolbox/portal/deadlines[?limit=50]
+The client module returns its computed upcoming fiscal deadlines (same rules as the
+accountancytoolbox `deadlines.php` page: TVA CA3 monthly/quarterly with configurable due
+day, IS instalments/balance, CFE, CVAE until 2029, DAS2), **including the responsibility
+split** returned by `accountancytoolboxAccountantDue()`:
+```json
+{
+	"deadlines": [
+		{"type": "tva", "label": "TVA CA3 mensuelle", "period": "Janvier 2026",
+		 "due_date": "2026-02-24", "amount": 1234.56, "byfirm": true},
+		{"type": "is", "label": "IS - Acompte", "period": "Année 2026",
+		 "due_date": "2026-03-15", "amount": null, "byfirm": false}
+	]
+}
+```
+- `byfirm: true` means the cabinet is in charge of the declaration: the portal then
+  lists it as "In charge of the firm" and can transmit the declaration reference back
+  through `POST /accountancytoolbox/portal/declaration`.

@@ -6,17 +6,23 @@
 -- (at your option) any later version.
 --
 -- Table: llx_dolicomptaexpert_client
--- A remote client Dolibarr instance equipped with the AccountancyToolbox module.
+-- A client dossier of the accounting firm. Either a remote Dolibarr instance
+-- equipped with the AccountancyToolbox module (type = 'dolibarr'), or a
+-- dossier initialized from an imported FEC file (type = 'fec').
 
 CREATE TABLE llx_dolicomptaexpert_client (
 	rowid			integer AUTO_INCREMENT PRIMARY KEY,
 	ref				varchar(64) DEFAULT NULL,				-- internal reference of the client dossier
 	label			varchar(255) NOT NULL,					-- commercial name of the client company
 	siret			varchar(32),							-- company registration number
-	dolibarr_url	varchar(255) NOT NULL,					-- root URL of the client Dolibarr
-	api_key_encrypted	varchar(512) NOT NULL,				-- encrypted API key of the technical user on the client Dolibarr
+	type			varchar(16) NOT NULL DEFAULT 'dolibarr',	-- 'dolibarr' (connected) or 'fec' (FEC import only)
+	dolibarr_url	varchar(255),							-- root URL of the client Dolibarr (type dolibarr)
+	api_key_encrypted	varchar(512),						-- encrypted API key of the technical user on the client Dolibarr
 	api_user_login	varchar(64),							-- login of the technical user on the client Dolibarr
 	fk_soc			integer DEFAULT NULL,					-- optional link to a local third party (the client company)
+	fk_user_collab	integer DEFAULT NULL,					-- collaborator of the firm in charge of the dossier
+	fiscalyear_start	date DEFAULT NULL,					-- fiscal year start of the dossier
+	fiscalyear_end		date DEFAULT NULL,					-- fiscal year end of the dossier
 	status			smallint DEFAULT 1,						-- 0 = suspended, 1 = active, 2 = connection error
 	note_public		text,
 	note_private	text,

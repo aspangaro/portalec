@@ -16,25 +16,25 @@
  */
 
 /**
- * \file		revision_list.php
+ * \file		revision/revision_list.php
  * \ingroup	dolicomptaexpert
- * \brief		List of dossier revisions of all client dossiers
+ * \brief		List of the revisions of all the visible dossiers
  */
 
 // Load Dolibarr environment
 $res = 0;
-if (!$res && file_exists("../main.inc.php")) {
-	$res = @include "../main.inc.php";
+if (!$res && file_exists("../../main.inc.php")) {
+	$res = @include "../../main.inc.php";
 }
 if (!$res) {
 	die('Include of main fails');
 }
 
-require_once __DIR__.'/class/dolicomptaexpertclient.class.php';
+require_once __DIR__.'/../class/dolicomptaexpertclient.class.php';
 
 global $db, $langs, $user;
 
-$langs->load('dolicomptaexpert@dolicomptaexpert');
+$langs->loadLangs(array('dolicomptaexpert@dolicomptaexpert', 'accountancy'));
 
 if (!$user->hasRight('dolicomptaexpert', 'read')) {
 	accessforbidden();
@@ -44,13 +44,21 @@ llxHeader('', $langs->transnoentities('DoliComptaExpertMenuRevisions'));
 
 print load_fiche_titre($langs->transnoentities('DoliComptaExpertMenuRevisions'), '', 'dolicomptaexpert_color@dolicomptaexpert');
 
-$sqlSelect = 'SELECT r.rowid, r.ref, r.fk_client, r.status, r.fiscalyear_start, r.fiscalyear_end, c.label as client_label';
-$sqlSelect .= ' FROM '.MAIN_DB_PREFIX.'dolicomptaexpert_revision as r';
-$sqlSelect .= ' LEFT JOIN '.MAIN_DB_PREFIX.'dolicomptaexpert_client as c ON c.rowid = r.fk_client';
-$sqlSelect .= ' WHERE c.entity IN ('.getEntity('dolicomptaexpert_client').')';
-$sqlSelect .= ' ORDER BY r.date_creation DESC';
+$sql = 'SELECT r.rowid, r.ref, r.fk_client, r.status, r.fiscalyear_start, r.fiscalyear_end, c.label as client_label';
+$sql .= ' FROM '.$db->prefix().'dolicomptaexpert_revision as r';
+$sql .= ' INNER JOIN '.$db->prefix().'dolicomptaexpert_client as c ON c.rowid = r.fk_client';
 
-$result = $db->query($sqlSelect);
+$visibleByAll = (!empty($user->admin) || $user->hasRight('dolicomptaexpert', 'client', 'write'));
+if (!$visibleByAll) {
+	$sql .= ' LEFT JOIN '.$db->prefix().'societe_commerciaux as sc ON sc.fk_soc = c.fk_soc AND sc.fk_user = '.((int) $user->id);
+}
+$sql .= ' WHERE c.entity IN ('.getEntity('dolicomptaexpert_client').')';
+if (!$visibleByAll) {
+	$sql .= ' AND (c.fk_user_collab = '.((int) $user->id).' OR sc.rowid IS NOT NULL)';
+}
+$sql .= $db->order('r.date_creation', 'DESC');
+
+$result = $db->query($sql);
 if (!$result) {
 	setEventMessages($db->lasterror(), null, 'errors');
 } else {
@@ -59,15 +67,15 @@ if (!$result) {
 	print '<tr class="liste_titre">';
 	print '<th>'.$langs->transnoentities('DoliComptaExpertRevisionRef').'</th>';
 	print '<th>'.$langs->transnoentities('DoliComptaExpertClientLabel').'</th>';
-	print '<th>'.$langs->transnoentities('DoliComptaExpertPeriod').'</th>';
+	print '<th class="center">'.$langs->transnoentities('DoliComptaExpertPeriod').'</th>';
 	print '<th class="center">'.$langs->transnoentities('Status').'</th>';
 	print '</tr>';
 
 	while ($obj = $db->fetch_object($result)) {
 		print '<tr class="oddeven">';
 		print '<td>'.dolPrintLabel($obj->ref).'</td>';
-		print '<td><a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?id='.((int) $obj->fk_client).'">'.dolPrintLabel($obj->client_label).'</a></td>';
-		print '<td>'.dolPrintLabel($obj->fiscalyear_start.' - '.$obj->fiscalyear_end).'</td>';
+		print '<td><a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/revision/revision.php?id='.((int) $obj->fk_client).'">'.dolPrintLabel($obj->client_label).'</a></td>';
+		print '<td class="center">'.dolPrintLabel($obj->fiscalyear_start.' - '.$obj->fiscalyear_end).'</td>';
 		print '<td class="center">'.$langs->transnoentities('DoliComptaExpertRevisionStatus'.$obj->status).'</td>';
 		print '</tr>';
 	}

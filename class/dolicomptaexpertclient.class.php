@@ -90,10 +90,14 @@ class DoliComptaExpertClient extends CommonObject
 			'ref' => "'".$this->db->escape($this->ref)."'",
 			'label' => "'".$this->db->escape($this->label)."'",
 			'siret' => "'".$this->db->escape($this->siret ?? '')."'",
-			'dolibarr_url' => "'".$this->db->escape($this->dolibarr_url)."'",
-			'api_key_encrypted' => "'".$this->db->escape($this->api_key_encrypted)."'",
+			'type' => "'".$this->db->escape($this->type ?? 'dolibarr')."'",
+			'dolibarr_url' => "'".$this->db->escape($this->dolibarr_url ?? '')."'",
+			'api_key_encrypted' => "'".$this->db->escape($this->api_key_encrypted ?? '')."'",
 			'api_user_login' => "'".$this->db->escape($this->api_user_login ?? '')."'",
 			'fk_soc' => !empty($this->fk_soc) ? (int) $this->fk_soc : 'NULL',
+			'fk_user_collab' => !empty($this->fk_user_collab) ? (int) $this->fk_user_collab : 'NULL',
+			'fiscalyear_start' => !empty($this->fiscalyear_start) ? "'".$this->db->escape($this->fiscalyear_start)."'" : 'NULL',
+			'fiscalyear_end' => !empty($this->fiscalyear_end) ? "'".$this->db->escape($this->fiscalyear_end)."'" : 'NULL',
 			'status' => (int) ($this->status ?? self::STATUS_ACTIVE),
 			'cache_ttl_indicators' => (int) ($this->cache_ttl_indicators ?? 0),
 			'cache_ttl_ledger' => (int) ($this->cache_ttl_ledger ?? 0),
@@ -128,8 +132,8 @@ class DoliComptaExpertClient extends CommonObject
 	 */
 	public function fetch(int $id, string $ref = ''): int
 	{
-		$sql = 'SELECT t.rowid, t.ref, t.label, t.siret, t.dolibarr_url, t.api_key_encrypted, t.api_user_login,';
-		$sql .= ' t.fk_soc, t.status, t.note_public, t.note_private, t.last_sync, t.last_sync_status,';
+		$sql = 'SELECT t.rowid, t.ref, t.label, t.siret, t.type, t.dolibarr_url, t.api_key_encrypted, t.api_user_login,';
+		$sql .= ' t.fk_soc, t.fk_user_collab, t.fiscalyear_start, t.fiscalyear_end, t.status, t.note_public, t.note_private, t.last_sync, t.last_sync_status,';
 		$sql .= ' t.cache_ttl_indicators, t.cache_ttl_ledger, t.entity, t.date_creation, t.tms';
 		$sql .= ' FROM '.$this->db->prefix().$this->table_element.' as t';
 		if ($id > 0) {
@@ -153,10 +157,14 @@ class DoliComptaExpertClient extends CommonObject
 		$this->ref = $obj->ref;
 		$this->label = $obj->label;
 		$this->siret = $obj->siret;
+		$this->type = $obj->type;
 		$this->dolibarr_url = $obj->dolibarr_url;
 		$this->api_key_encrypted = $obj->api_key_encrypted;
 		$this->api_user_login = $obj->api_user_login;
 		$this->fk_soc = $obj->fk_soc ? (int) $obj->fk_soc : null;
+		$this->fk_user_collab = $obj->fk_user_collab ? (int) $obj->fk_user_collab : null;
+		$this->fiscalyear_start = $obj->fiscalyear_start;
+		$this->fiscalyear_end = $obj->fiscalyear_end;
 		$this->status = (int) $obj->status;
 		$this->note_public = $obj->note_public;
 		$this->note_private = $obj->note_private;
@@ -183,6 +191,10 @@ class DoliComptaExpertClient extends CommonObject
 		$sqlUpdateFields = array(
 			"label = '".$this->db->escape($this->label)."'",
 			"siret = '".$this->db->escape($this->siret ?? '')."'",
+			"type = '".$this->db->escape($this->type ?? 'dolibarr')."'",
+			"fk_user_collab = ".(!empty($this->fk_user_collab) ? (int) $this->fk_user_collab : 'NULL'),
+			"fiscalyear_start = ".(!empty($this->fiscalyear_start) ? "'".$this->db->escape($this->fiscalyear_start)."'" : 'NULL'),
+			"fiscalyear_end = ".(!empty($this->fiscalyear_end) ? "'".$this->db->escape($this->fiscalyear_end)."'" : 'NULL'),
 			"dolibarr_url = '".$this->db->escape($this->dolibarr_url)."'",
 			"api_user_login = '".$this->db->escape($this->api_user_login ?? '')."'",
 			'fk_soc = '.(!empty($this->fk_soc) ? (int) $this->fk_soc : 'NULL'),
@@ -251,7 +263,7 @@ class DoliComptaExpertClient extends CommonObject
 	 */
 	public function fetchAll(string $sortfield = 't.label', string $sortorder = 'ASC', int $limit = 0, int $offset = 0, string $statusFilter = ''): int
 	{
-		$sql = 'SELECT t.rowid, t.ref, t.label, t.dolibarr_url, t.status, t.last_sync, t.last_sync_status';
+		$sql = 'SELECT t.rowid, t.ref, t.label, t.type, t.dolibarr_url, t.fk_soc, t.fk_user_collab, t.status, t.last_sync, t.last_sync_status';
 		$sql .= ' FROM '.$this->db->prefix().$this->table_element.' as t';
 		$sql .= ' WHERE t.entity IN ('.getEntity($this->table_element).')';
 		if ($statusFilter !== '') {
@@ -364,6 +376,78 @@ class DoliComptaExpertClient extends CommonObject
 		$sql .= ", '".(empty($_SERVER['REMOTE_ADDR']) ? '' : $this->db->escape($_SERVER['REMOTE_ADDR']))."'";
 		$sql .= ", '".$this->db->idate(dol_now())."')";
 		$this->db->query($sql);
+	}
+
+	/**
+	 * Check if a user can access this dossier.
+	 *
+	 * Same principle as the Dolibarr "commerciaux" (sales representatives) of a
+	 * third party: an admin sees everything, a collaborator sees only the
+	 * dossiers assigned to him (fk_user_collab) or the dossiers of the third
+	 * parties he is sales representative of (llx_societe_commerciaux).
+	 *
+	 * @param  User $user User to test
+	 * @return bool True if the user can access the dossier
+	 */
+	public function canBeAccessedBy(User $user): bool
+	{
+		if (!empty($user->admin) || $user->hasRight('dolicomptaexpert', 'client', 'write')) {
+			return true;
+		}
+		if (!empty($this->fk_user_collab) && (int) $this->fk_user_collab == (int) $user->id) {
+			return true;
+		}
+		// Dossiers of third parties the user is sales representative of
+		if (!empty($this->fk_soc)) {
+			$sql = 'SELECT COUNT(sc.rowid) as nb';
+			$sql .= ' FROM '.$this->db->prefix().'societe_commerciaux as sc';
+			$sql .= ' WHERE sc.fk_soc = '.((int) $this->fk_soc).' AND sc.fk_user = '.((int) $user->id);
+			$result = $this->db->query($sql);
+			if ($result) {
+				$obj = $this->db->fetch_object($result);
+				if ($obj && (int) $obj->nb > 0) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Load all dossiers visible by a user into $this->lines
+	 *
+	 * @param  User   $user         User that must see the dossiers
+	 * @param  string $statusFilter Filter on status ('' = no filter)
+	 * @return int                  < 0 if KO, number of visible records if OK
+	 */
+	public function fetchAllVisible(User $user, string $statusFilter = ''): int
+	{
+		if (!empty($user->admin) || $user->hasRight('dolicomptaexpert', 'client', 'write')) {
+			return $this->fetchAll('t.label', 'ASC', 0, 0, $statusFilter);
+		}
+
+		$sql = 'SELECT t.rowid, t.ref, t.label, t.type, t.dolibarr_url, t.fk_soc, t.fk_user_collab, t.status, t.last_sync, t.last_sync_status';
+		$sql .= ' FROM '.$this->db->prefix().$this->table_element.' as t';
+		$sql .= ' LEFT JOIN '.$this->db->prefix().'societe_commerciaux as sc ON sc.fk_soc = t.fk_soc AND sc.fk_user = '.((int) $user->id);
+		$sql .= ' WHERE t.entity IN ('.getEntity($this->table_element).')';
+		$sql .= ' AND (t.fk_user_collab = '.((int) $user->id).' OR sc.rowid IS NOT NULL)';
+		if ($statusFilter !== '') {
+			$sql .= ' AND t.status = '.((int) $statusFilter);
+		}
+		$sql .= $this->db->order('t.label', 'ASC');
+
+		$result = $this->db->query($sql);
+		if (!$result) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+
+		$this->lines = array();
+		while ($obj = $this->db->fetch_object($result)) {
+			$this->lines[(int) $obj->rowid] = $obj;
+		}
+
+		return count($this->lines);
 	}
 
 	/**
