@@ -58,7 +58,7 @@ if (!$res) {
 }
 
 require_once __DIR__.'/../class/dolicomptaexpertclient.class.php';
-require_once __DIR__.'/class/dolicomptaexpertfec.class.php';
+require_once __DIR__.'/../class/dolicomptaexpertfec.class.php';
 require_once __DIR__.'/../lib/dolicomptaexpert.lib.php';
 
 global $db, $langs, $user;
