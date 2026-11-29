@@ -130,7 +130,7 @@ if ($nbClients < 0) {
 	foreach ($client->lines as $clientLine) {
 		print '<tr class="oddeven">';
 		print '<td>'.dolPrintHTMLForAttribute($clientLine->ref).'</td>';
-		print '<td><a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?id='.((int) $clientLine->rowid).'">'.dolPrintLabel($clientLine->label).'</a></td>';
+		print '<td><a href="'.dol_buildpath('/dolicomptaexpert/client.php?id=', 1).((int) $clientLine->rowid).'">'.dolPrintLabel($clientLine->label).'</a></td>';
 		print '<td>'.dolPrintText($clientLine->dolibarr_url).'</td>';
 		print '<td class="center">'.$client->getLibStatus((int) $clientLine->status).' '.img_picto('', dolicomptaexpert_client_status_picto((int) $clientLine->status)).'</td>';
 		print '<td class="center">'.($clientLine->last_sync ? dol_print_date($db->jdate($clientLine->last_sync), 'dayhour') : '').'</td>';
@@ -146,7 +146,7 @@ if ($nbClients < 0) {
 		}
 		print '</td>';
 		print '<td class="center">';
-		print '<a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?action=ping&id='.((int) $clientLine->rowid).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertPingTest').'</a>';
+		print '<a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/client.php?action=ping&id=', 1).((int) $clientLine->rowid).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertPingTest').'</a>';
 		print '</td>';
 		print '</tr>';
 	}

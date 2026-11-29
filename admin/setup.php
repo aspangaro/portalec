@@ -87,7 +87,7 @@ llxHeader('', $langs->transnoentities('DoliComptaExpertSetup'));
 
 print load_fiche_titre($langs->transnoentities('DoliComptaExpertSetup'), '', 'dolicomptaexpert_color@dolicomptaexpert');
 
-print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/admin/setup.php">';
+print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/admin/setup.php', 1).'">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="action" value="update">';
 

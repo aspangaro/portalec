@@ -100,7 +100,7 @@ if (!$result) {
 	while ($obj = $db->fetch_object($result)) {
 		print '<tr class="oddeven">';
 		print '<td>'.dolPrintLabel($obj->ref).'</td>';
-		print '<td><a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/revision/revision.php?id='.((int) $obj->fk_client).'">'.dolPrintLabel($obj->client_label).'</a></td>';
+		print '<td><a href="'.dol_buildpath('/dolicomptaexpert/revision/revision.php?id=', 1).((int) $obj->fk_client).'">'.dolPrintLabel($obj->client_label).'</a></td>';
 		print '<td class="center">'.dolPrintLabel($obj->fiscalyear_start.' - '.$obj->fiscalyear_end).'</td>';
 		print '<td class="center">'.$langs->transnoentities('DoliComptaExpertRevisionStatus'.$obj->status).'</td>';
 		print '</tr>';

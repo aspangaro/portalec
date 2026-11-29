@@ -133,7 +133,7 @@ class box_dolicomptaexpert_myclients extends ModeleBoxes
 			}
 
 			$this->info_box_contents[$lineIndex][0] = array(
-				'text' => '<a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?id='.((int) $clientLine->rowid).'">'.dolPrintLabel($clientLine->label).'</a>',
+				'text' => '<a href="'.dol_buildpath('/dolicomptaexpert/client.php?id=', 1).((int) $clientLine->rowid).'">'.dolPrintLabel($clientLine->label).'</a>',
 				'maxlength' => 40,
 				'target' => 'none'
 			);

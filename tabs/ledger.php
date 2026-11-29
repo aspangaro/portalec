@@ -117,7 +117,7 @@ if ($entries === null) {
 } else {
 	$canWrite = $user->hasRight('dolicomptaexpert', 'accounting', 'write');
 
-	print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/ledger.php">';
+	print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/tabs/ledger.php', 1).'">';
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="id" value="'.((int) $object->id).'">';
 	print '<input type="hidden" name="page" value="'.((int) $page).'">';
@@ -171,10 +171,10 @@ if ($entries === null) {
 	// Pagination links (previous / next page)
 	print '<div class="center">';
 	if ($page > 0) {
-		print '<a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/ledger.php?id='.((int) $object->id).'&page='.($page - 1).'">'.$langs->transnoentities('PreviousPage').'</a>';
+		print '<a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/tabs/ledger.php?id=', 1).((int) $object->id).'&page='.($page - 1).'">'.$langs->transnoentities('PreviousPage').'</a>';
 	}
 	print ' '.dolPrintLabel(sprintf($langs->transnoentities('DoliComptaExpertPageOf'), (string) ($page + 1), '?')).' ';
-	print '<a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/ledger.php?id='.((int) $object->id).'&page='.($page + 1).'">'.$langs->transnoentities('NextPage').'</a>';
+	print '<a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/tabs/ledger.php?id=', 1).((int) $object->id).'&page='.($page + 1).'">'.$langs->transnoentities('NextPage').'</a>';
 	print '</div>';
 }
 

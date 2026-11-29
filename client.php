@@ -91,7 +91,7 @@ if (in_array($action, array('add', 'update', 'delete')) && !$user->hasRight('dol
 
 if ($cancel) {
 	$action = '';
-	header('Location: '.DOL_URL_ROOT.'/custom/dolicomptaexpert/index.php');
+	header('Location: '.dol_buildpath('/dolicomptaexpert/index.php', 1));
 	exit;
 }
 
@@ -115,7 +115,8 @@ if ($action == 'add' || $action == 'update') {
 		$object->setApiKeyFromPlain($plainApiKey);
 	}
 
-	if ($object->label === '' || $object->dolibarr_url === '') {
+	$isUrlRequired = ($object->type == 'dolibarr');
+	if ($object->label === '' || ($isUrlRequired && $object->dolibarr_url === '')) {
 		setEventMessages($langs->transnoentities('ErrorFieldRequired', $langs->transnoentities('Label')), null, 'errors');
 		$action = ($action == 'add') ? 'create' : 'edit';
 	} else {
@@ -126,7 +127,7 @@ if ($action == 'add' || $action == 'update') {
 				$action = 'create';
 			} else {
 				setEventMessages($langs->transnoentities('RecordSaved'), null);
-				header('Location: '.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?id='.$result);
+				header('Location: '.dol_buildpath('/dolicomptaexpert/client.php?id=', 1).$result);
 				exit;
 			}
 		} else {
@@ -148,7 +149,7 @@ if ($action == 'add' || $action == 'update') {
 if ($action == 'delete') {
 	if ($object->id > 0 && $object->delete($user) > 0) {
 		setEventMessages($langs->transnoentities('RecordDeleted'), null);
-		header('Location: '.DOL_URL_ROOT.'/custom/dolicomptaexpert/index.php');
+		header('Location: '.dol_buildpath('/dolicomptaexpert/index.php', 1));
 		exit;
 	} else {
 		setEventMessages($object->error, null, 'errors');
@@ -174,7 +175,7 @@ llxHeader('', $title);
 if ($action == 'create' || $action == 'edit') {
 	$form = new Form($db);
 
-	print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php">';
+	print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/client.php', 1).'">';
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="action" value="'.($action == 'create' ? 'add' : 'update').'">';
 	if ($object->id > 0) {
@@ -194,7 +195,7 @@ if ($action == 'create' || $action == 'edit') {
 	print '</td></tr>';
 
 	print '<tr><td>'.$langs->transnoentities('Type').'</td><td>';
-	print $form->selectarray('type', array('dolibarr' => 'Dolibarr + AccountancyToolbox', 'fec' => $langs->transnoentities('DoliComptaExpertTypeFec')), (string) ($object->type ?: 'dolibarr'));
+	print $form->selectarray('type', array('dolibarr' => 'Dolibarr + AccountancyToolbox', 'fec' => $langs->transnoentities('DoliComptaExpertTypeFec')), (string) ($object->type ?: (GETPOST('type', 'aZ09') ?: 'dolibarr')));
 	print '</td></tr>';
 
 	print '<tr><td>'.$langs->transnoentities('DoliComptaExpertCollaborator').'</td><td>';
@@ -210,11 +211,11 @@ if ($action == 'create' || $action == 'edit') {
 	print '<input type="date" name="fiscalyear_end" value="'.dolPrintHTMLForAttribute($object->fiscalyear_end ?? '').'">';
 	print '</td></tr>';
 
-	print '<tr><td class="fieldrequired">'.$langs->transnoentities('DoliComptaExpertClientUrl').'</td><td>';
+	print '<tr><td'.($object->type == 'dolibarr' ? ' class="fieldrequired"' : '').'>'.$langs->transnoentities('DoliComptaExpertClientUrl').'</td><td>';
 	print '<input class="minwidth300" type="url" name="dolibarr_url" placeholder="https://client.example.com" value="'.dolPrintHTMLForAttributeUrl($object->dolibarr_url).'">';
 	print '</td></tr>';
 
-	print '<tr><td class="fieldrequired">'.$langs->transnoentities('DoliComptaExpertClientApiKey').'</td><td>';
+	print '<tr><td'.($object->type == 'dolibarr' ? ' class="fieldrequired"' : '').'>'.$langs->transnoentities('DoliComptaExpertClientApiKey').'</td><td>';
 	print '<input class="minwidth300" type="password" name="api_key" autocomplete="off" placeholder="'.($object->id > 0 ? dolPrintHTMLForAttribute($langs->transnoentities('KeepEmptyToKeepKey')) : '').'">';
 	print ' '.info_admin($langs->transnoentities('DoliComptaExpertClientApiKeyHelp'), 0, 1);
 	print '</td></tr>';
@@ -276,9 +277,9 @@ if ($action == 'create' || $action == 'edit') {
 
 	print '<div class="tabsAction">';
 	if ($user->hasRight('dolicomptaexpert', 'client', 'write')) {
-		print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?action=edit&id='.((int) $object->id).'">'.$langs->transnoentities('Modify').'</a>';
-		print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?action=ping&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertPingTest').'</a>';
-		print '<a class="butActionDelete" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?action=delete&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('Delete').'</a>';
+		print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/client.php?action=edit&id=', 1).((int) $object->id).'">'.$langs->transnoentities('Modify').'</a>';
+		print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/client.php?action=ping&id=', 1).((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertPingTest').'</a>';
+		print '<a class="butActionDelete" href="'.dol_buildpath('/dolicomptaexpert/client.php?action=delete&id=', 1).((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('Delete').'</a>';
 	}
 	print '</div>';
 

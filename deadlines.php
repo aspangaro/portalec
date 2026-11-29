@@ -134,7 +134,7 @@ llxHeader('', $langs->transnoentities('DoliComptaExpertMenuDeadlines'));
 print load_fiche_titre($langs->transnoentities('DoliComptaExpertMenuDeadlines'), '', 'dolicomptaexpert_color@dolicomptaexpert');
 
 // Filters
-print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/deadlines.php">';
+print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/deadlines.php', 1).'">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
 print $langs->transnoentities('Type').' ';
 $typeChoices = array('' => $langs->transnoentities('All'), 'tva' => 'TVA', 'is' => 'IS', 'cfe' => 'CFE', 'cvae' => 'CVAE', 'das2' => 'DAS2');
@@ -152,7 +152,7 @@ print '<option value="firm"'.($respFilter === 'firm' ? ' selected' : '').'>'.$la
 print '</select> ';
 print '<input type="hidden" name="showdone" value="'.($showDone ? 1 : 0).'">';
 print '<input type="submit" class="button small" value="'.dolPrintHTMLForAttribute($langs->transnoentities('Refresh')).'">';
-print ' <a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/deadlines.php?showdone='.($showDone ? 0 : 1).'">'.$langs->transnoentities($showDone ? 'DoliComptaExpertHideDone' : 'DoliComptaExpertShowDone').'</a>';
+print ' <a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/deadlines.php?showdone=', 1).($showDone ? 0 : 1).'">'.$langs->transnoentities($showDone ? 'DoliComptaExpertHideDone' : 'DoliComptaExpertShowDone').'</a>';
 print '</form>';
 print '<br>';
 
@@ -190,7 +190,7 @@ if ($nbDeadlines < 0) {
 		}
 
 		print '<tr class="'.$cssClass.'">';
-		print '<td><a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?id='.((int) $deadlineLine->fk_client).'">'.dolPrintLabel($deadlineLine->client_label).'</a></td>';
+		print '<td><a href="'.dol_buildpath('/dolicomptaexpert/client.php?id=', 1).((int) $deadlineLine->fk_client).'">'.dolPrintLabel($deadlineLine->client_label).'</a></td>';
 		print '<td>'.dolPrintLabel($deadlineLine->label).'</td>';
 		print '<td>'.dolPrintLabel($deadlineLine->period ?? '').'</td>';
 		print '<td class="center">'.dol_print_date($dueTs, 'day').'</td>';
@@ -200,10 +200,10 @@ if ($nbDeadlines < 0) {
 		if ($canWrite) {
 			print '<td class="center">';
 			if ((int) $deadlineLine->status < 1) {
-				print '<a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/deadlines.php?action=marktransmitted&id='.((int) $deadlineLine->rowid).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertMarkTransmitted').'</a> ';
+				print '<a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/deadlines.php?action=marktransmitted&id=', 1).((int) $deadlineLine->rowid).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertMarkTransmitted').'</a> ';
 			}
 			if ((int) $deadlineLine->status < 2) {
-				print '<a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/deadlines.php?action=markdone&id='.((int) $deadlineLine->rowid).'&declared_ref='.dolPrintHTMLForAttributeUrl($deadlineLine->period).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertMarkDone').'</a>';
+				print '<a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/deadlines.php?action=markdone&id=', 1).((int) $deadlineLine->rowid).'&declared_ref='.dolPrintHTMLForAttributeUrl($deadlineLine->period).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertMarkDone').'</a>';
 			}
 			print '</td>';
 		}
@@ -222,7 +222,7 @@ if ($user->hasRight('dolicomptaexpert', 'deadline', 'write')) {
 			if ($clientLine->type != 'dolibarr') {
 				continue;
 			}
-			print ' <a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/deadlines.php?action=sync&id='.((int) $clientLine->rowid).'&token='.newToken().'">'.dolPrintLabel($clientLine->label).'</a>';
+			print ' <a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/deadlines.php?action=sync&id=', 1).((int) $clientLine->rowid).'&token='.newToken().'">'.dolPrintLabel($clientLine->label).'</a>';
 		}
 	}
 }

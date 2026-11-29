@@ -102,7 +102,7 @@ if ($action == 'add' && $fkClient > 0) {
 		if ($object->create($user) > 0) {
 			setEventMessages($langs->transnoentities('RecordSaved'), null);
 			$fkClientOnly = $fkClient;
-			header('Location: '.DOL_URL_ROOT.'/custom/dolicomptaexpert/legal.php?fk_client='.$fkClientOnly);
+			header('Location: '.dol_buildpath('/dolicomptaexpert/legal.php?fk_client=', 1).$fkClientOnly);
 			exit;
 		} else {
 			setEventMessages('Failed to create the legal event', null, 'errors');
@@ -146,7 +146,7 @@ if ($fkClient > 0) {
 
 if ($action == 'create') {
 	// Creation form (global or from a dossier)
-	print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/legal.php">';
+	print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/legal.php', 1).'">';
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="action" value="add">';
 	print '<input type="hidden" name="fk_client" value="'.((int) $fkClient).'">';
@@ -193,7 +193,7 @@ if ($action == 'create') {
 	print '</form>';
 } else {
 	print '<div class="tabsAction">';
-	print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/legal.php?action=create'.($fkClient > 0 ? '&fk_client='.((int) $fkClient) : '').'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLegalNew').'</a>';
+	print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/legal.php?action=create', 1).($fkClient > 0 ? '&fk_client='.((int) $fkClient) : '').'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLegalNew').'</a>';
 	print '</div>';
 
 	$legal = new DoliComptaExpertLegal($db);
@@ -234,14 +234,14 @@ if ($action == 'create') {
 
 			print '<tr class="'.$cssClass.'">';
 			if ($fkClient == 0) {
-				print '<td><a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?id='.((int) $legalLine->fk_client).'">'.dolPrintLabel($legalLine->client_label).'</a></td>';
+				print '<td><a href="'.dol_buildpath('/dolicomptaexpert/client.php?id=', 1).((int) $legalLine->fk_client).'">'.dolPrintLabel($legalLine->client_label).'</a></td>';
 			}
 			print '<td>'.dolPrintLabel($legal->getLibType($legalLine->legal_type)).'</td>';
 			print '<td>'.dolPrintText($legalLine->label).'</td>';
 			print '<td class="center">'.dolPrintLabel($legalLine->legal_date ?? '').'</td>';
 			print '<td class="center">'.dolPrintLabel($dueDate).'</td>';
 			print '<td class="center">'.((int) $legalLine->status == 2 ? $langs->transnoentities('DoliComptaExpertLegalStatusAlert') : ($legalLine->status ? $langs->transnoentities('Opened') : $langs->transnoentities('Closed'))).'</td>';
-			print '<td class="center"><a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/legal.php?action=delete&id='.((int) $legalLine->rowid).'&token='.newToken().'">'.$langs->transnoentities('Delete').'</a></td>';
+			print '<td class="center"><a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/legal.php?action=delete&id=', 1).((int) $legalLine->rowid).'&token='.newToken().'">'.$langs->transnoentities('Delete').'</a></td>';
 			print '</tr>';
 		}
 		print '</table>';

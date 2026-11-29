@@ -94,7 +94,7 @@ $head = dolicomptaexpert_prepare_head(array('id' => $object->id));
 print dol_get_fiche_head($head, 'balance', $langs->transnoentities('DoliComptaExpertTrialBalance'), -1, 'dolicomptaexpert_color@dolicomptaexpert');
 
 // Period filter form
-print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/balance.php">';
+print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/tabs/balance.php', 1).'">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="id" value="'.((int) $object->id).'">';
 print '<input type="hidden" name="action" value="refresh">';

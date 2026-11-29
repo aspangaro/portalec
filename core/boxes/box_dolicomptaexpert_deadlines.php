@@ -112,7 +112,7 @@ class box_dolicomptaexpert_deadlines extends ModeleBoxes
 			$cssClass = ($dueTs && $dueTs < $now) ? 'dolicomptaexpert-badge-ko' : 'dolicomptaexpert-badge-ok';
 
 			$this->info_box_contents[$lineIndex][0] = array(
-				'text' => '<a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/deadlines.php">'.$langs->transnoentities('DoliComptaExpertClientLabel').': '.dolPrintLabel($deadlineLine->client_label).'</a>',
+				'text' => '<a href="'.dol_buildpath('/dolicomptaexpert/deadlines.php', 1).'">'.$langs->transnoentities('DoliComptaExpertClientLabel').': '.dolPrintLabel($deadlineLine->client_label).'</a>',
 				'maxlength' => 40
 			);
 			$this->info_box_contents[$lineIndex][1] = array(

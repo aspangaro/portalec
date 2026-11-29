@@ -118,7 +118,7 @@ if ($action == 'add' && $fkClient > 0) {
 		setEventMessages('Failed to create the letter', null, 'errors');
 	} else {
 		setEventMessages($langs->transnoentities('RecordSaved'), null);
-		header('Location: '.DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php?id='.$newId);
+		header('Location: '.dol_buildpath('/dolicomptaexpert/letters.php?id=', 1).$newId);
 		exit;
 	}
 }
@@ -154,7 +154,7 @@ llxHeader('', $langs->transnoentities('DoliComptaExpertMenuLetters'));
 if ($action == 'create' && $fkClient > 0) {
 	print load_fiche_titre($langs->transnoentities('DoliComptaExpertLetterNew'), '', 'dolicomptaexpert_color@dolicomptaexpert');
 
-	print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php">';
+	print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/letters.php', 1).'">';
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="action" value="add">';
 	print '<input type="hidden" name="fk_client" value="'.((int) $fkClient).'">';
@@ -208,20 +208,20 @@ if ($action == 'create' && $fkClient > 0) {
 
 		print '<div class="tabsAction">';
 		if ($object->status < DoliComptaExpertLetter::STATUS_GENERATED) {
-			print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php?action=generate&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLetterGenerate').'</a>';
+			print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/letters.php?action=generate&id=', 1).((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLetterGenerate').'</a>';
 		}
 		if ($object->status == DoliComptaExpertLetter::STATUS_GENERATED) {
-			print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php?action=setstatus&status=2&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLetterMarkSent').'</a>';
+			print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/letters.php?action=setstatus&status=2&id=', 1).((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLetterMarkSent').'</a>';
 		}
 		if ($object->status == DoliComptaExpertLetter::STATUS_SENT) {
-			print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php?action=setstatus&status=3&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLetterMarkSigned').'</a>';
+			print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/letters.php?action=setstatus&status=3&id=', 1).((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLetterMarkSigned').'</a>';
 		}
 		print '</div>';
 	} else {
 		// List
 		print '<div class="tabsAction">';
 		if ($fkClient > 0) {
-			print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php?action=create&fk_client='.((int) $fkClient).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLetterNew').'</a>';
+			print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/letters.php?action=create&fk_client=', 1).((int) $fkClient).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertLetterNew').'</a>';
 		}
 		print '</div>';
 
@@ -241,7 +241,7 @@ if ($action == 'create' && $fkClient > 0) {
 			print '</tr>';
 			foreach ($letterList->lines as $letterLine) {
 				print '<tr class="oddeven">';
-				print '<td><a href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php?id='.((int) $letterLine->rowid).'">'.dolPrintLabel($letterLine->ref).'</a></td>';
+				print '<td><a href="'.dol_buildpath('/dolicomptaexpert/letters.php?id=', 1).((int) $letterLine->rowid).'">'.dolPrintLabel($letterLine->ref).'</a></td>';
 				print '<td>'.dolPrintLabel($letterLine->client_label).'</td>';
 				print '<td>'.dolPrintLabel($letterLine->letter_type).'</td>';
 				print '<td class="center">'.dolPrintLabel($letterLine->mission_start ?? '').'</td>';

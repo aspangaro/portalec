@@ -151,7 +151,7 @@ $sql .= $db->order('r.date_creation', 'DESC');
 $result = $db->query($sql);
 
 print '<div class="tabsAction">';
-print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/revision/revision.php?action=createrevision&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertRevisionStart').'</a>';
+print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/revision/revision.php?action=createrevision&id=', 1).((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertRevisionStart').'</a>';
 print '</div>';
 
 if ($result && $db->num_rows($result) > 0) {
@@ -172,7 +172,7 @@ if ($result && $db->num_rows($result) > 0) {
 		print '<td class="center">'.$langs->transnoentities('DoliComptaExpertRevisionStatus'.$obj->status).'</td>';
 		print '<td class="center">';
 		if ((int) $obj->status < 3) {
-			print '<a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/revision/revision.php?action=setstatus&status='.((int) $obj->status + 1).'&revision_id='.((int) $obj->rowid).'&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertRevisionAdvance').'</a>';
+			print '<a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/revision/revision.php?action=setstatus&status=', 1).((int) $obj->status + 1).'&revision_id='.((int) $obj->rowid).'&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertRevisionAdvance').'</a>';
 		}
 		print '</td>';
 		print '</tr>';
@@ -185,7 +185,7 @@ if ($result && $db->num_rows($result) > 0) {
 
 // Teledeclaration push form
 print '<br>'.load_fiche_titre($langs->transnoentities('DoliComptaExpertRevisionTeledeclare'), '', '');
-print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/revision/revision.php">';
+print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/revision/revision.php', 1).'">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="id" value="'.((int) $object->id).'">';
 print '<input type="hidden" name="action" value="teledeclare">';

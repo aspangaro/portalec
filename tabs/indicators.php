@@ -125,7 +125,7 @@ if ($indicators === null) {
 }
 
 print '<div class="tabsAction">';
-print '<a class="butAction" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/indicators.php?action=refresh&id='.((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertRefresh').'</a>';
+print '<a class="butAction" href="'.dol_buildpath('/dolicomptaexpert/tabs/indicators.php?action=refresh&id=', 1).((int) $object->id).'&token='.newToken().'">'.$langs->transnoentities('DoliComptaExpertRefresh').'</a>';
 print '</div>';
 
 print dol_get_fiche_end();

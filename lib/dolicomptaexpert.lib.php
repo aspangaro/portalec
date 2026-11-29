@@ -35,44 +35,44 @@ function dolicomptaexpert_prepare_head(array $params): array
 	$head = array();
 	$i = 0;
 
-	$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/client.php?id='.$id;
+	$head[$i][0] = dol_buildpath('/dolicomptaexpert/client.php?id=', 1).$id;
 	$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabClient');
 	$head[$i][2] = 'client';
 	$i++;
 
-	$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/indicators.php?id='.$id;
+	$head[$i][0] = dol_buildpath('/dolicomptaexpert/tabs/indicators.php?id=', 1).$id;
 	$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabIndicators');
 	$head[$i][2] = 'indicators';
 	$i++;
 
 	if ($user->hasRight('dolicomptaexpert', 'accounting', 'read')) {
-		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/ledger.php?id='.$id;
+		$head[$i][0] = dol_buildpath('/dolicomptaexpert/tabs/ledger.php?id=', 1).$id;
 		$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabLedger');
 		$head[$i][2] = 'ledger';
 		$i++;
 
-		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/balance.php?id='.$id;
+		$head[$i][0] = dol_buildpath('/dolicomptaexpert/tabs/balance.php?id=', 1).$id;
 		$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabBalance');
 		$head[$i][2] = 'balance';
 		$i++;
 	}
 
 	if ($user->hasRight('dolicomptaexpert', 'fec', 'write')) {
-		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/fec.php?id='.$id;
+		$head[$i][0] = dol_buildpath('/dolicomptaexpert/tabs/fec.php?id=', 1).$id;
 		$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabFec');
 		$head[$i][2] = 'fec';
 		$i++;
 	}
 
 	if ($user->hasRight('dolicomptaexpert', 'letter', 'write')) {
-		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/letters.php?id='.$id;
+		$head[$i][0] = dol_buildpath('/dolicomptaexpert/letters.php?id=', 1).$id;
 		$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabLetters');
 		$head[$i][2] = 'letters';
 		$i++;
 	}
 
 	if ($user->hasRight('dolicomptaexpert', 'revision', 'write')) {
-		$head[$i][0] = DOL_URL_ROOT.'/custom/dolicomptaexpert/revision/revision.php?id='.$id;
+		$head[$i][0] = dol_buildpath('/dolicomptaexpert/revision/revision.php?id=', 1).$id;
 		$head[$i][1] = $langs->transnoentities('DoliComptaExpertTabRevision');
 		$head[$i][2] = 'revision';
 		$i++;

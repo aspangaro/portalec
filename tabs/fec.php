@@ -103,7 +103,7 @@ $head = dolicomptaexpert_prepare_head(array('id' => $object->id));
 print dol_get_fiche_head($head, 'fec', 'FEC', -1, 'dolicomptaexpert_color@dolicomptaexpert');
 
 // Import form
-print '<form method="POST" action="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/fec.php"';
+print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/tabs/fec.php', 1).'"';
 print ' enctype="multipart/form-data">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="id" value="'.((int) $object->id).'">';
@@ -205,10 +205,10 @@ if (!empty($fecBalance)) {
 
 	print '<div class="center">';
 	if ($page > 0) {
-		print '<a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/fec.php?id='.((int) $object->id).'&page='.($page - 1).'">'.$langs->transnoentities('PreviousPage').'</a>';
+		print '<a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/tabs/fec.php?id=', 1).((int) $object->id).'&page='.($page - 1).'">'.$langs->transnoentities('PreviousPage').'</a>';
 	}
 	if (count($fecEntries) >= $pageSize) {
-		print ' <a class="butAction small" href="'.DOL_URL_ROOT.'/custom/dolicomptaexpert/tabs/fec.php?id='.((int) $object->id).'&page='.($page + 1).'">'.$langs->transnoentities('NextPage').'</a>';
+		print ' <a class="butAction small" href="'.dol_buildpath('/dolicomptaexpert/tabs/fec.php?id=', 1).((int) $object->id).'&page='.($page + 1).'">'.$langs->transnoentities('NextPage').'</a>';
 	}
 	print '</div>';
 }
