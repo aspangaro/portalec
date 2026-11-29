@@ -83,7 +83,7 @@ $fec = new DoliComptaExpertFec($db);
 /* Actions */
 
 if ($action == 'import' && !empty($_FILES['fecfile']['tmp_name'])) {
-	if (dol_is_file($_FILES['fecfile']['tmp_name'])) {
+	if (function_exists('dol_is_file') ? dol_is_file($_FILES['fecfile']['tmp_name']) : is_file($_FILES['fecfile']['tmp_name'])) {
 		$fecFileId = $fec->importFile($_FILES['fecfile']['tmp_name'], $_FILES['fecfile']['name'], (int) $object->id, $user);
 		if ($fecFileId > 0) {
 			setEventMessages($langs->transnoentities('DoliComptaExpertFecImported'), null);

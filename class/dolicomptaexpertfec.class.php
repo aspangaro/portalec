@@ -76,19 +76,20 @@ class DoliComptaExpertFec
 	{
 		global $conf;
 
-		if (!dol_is_file($sourcePath) || $fkClient <= 0) {
+		if (!(function_exists('dol_is_file') ? dol_is_file($sourcePath) : is_file($sourcePath)) || $fkClient <= 0) {
 			$this->error = 'ErrorFileNotFound';
 			return -1;
 		}
 
 		$uploadDir = DOL_DATA_ROOT.'/dolicomptaexpert/fec/'.((int) $fkClient);
-		if (!dol_is_dir($uploadDir)) {
+		if (!(function_exists('dol_is_dir') ? dol_is_dir($uploadDir) : is_dir($uploadDir))) {
 			dol_mkdir($uploadDir);
 		}
 
 		$storedFilename = dol_sanitizeFileName(dol_print_date(dol_now(), '%Y%m%d%H%M%S').'_'.dol_basename($originalFilename));
 		$destPath = $uploadDir.'/'.$storedFilename;
-		if (!dol_move($sourcePath, $destPath, 0, 1, 0, 0, 1) && !dol_is_file($destPath)) {
+		$moveResult = dol_move($sourcePath, $destPath, 1, 0, 1, 0);
+		if (!$moveResult && !(function_exists('dol_is_file') ? dol_is_file($destPath) : is_file($destPath))) {
 			$this->error = 'ErrorFailedToCopyFile';
 			return -1;
 		}

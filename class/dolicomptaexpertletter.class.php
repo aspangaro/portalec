@@ -199,7 +199,7 @@ class DoliComptaExpertLetter
 		global $conf, $langs;
 
 		$templatePath = __DIR__.'/../doctemplates/'.($this->template_name ?: 'letter_of_mission').'.odt';
-		if (!dol_is_file($templatePath)) {
+		if (!(function_exists('dol_is_file') ? dol_is_file($templatePath) : is_file($templatePath))) {
 			$this->error = 'DoliComptaExpertErrLetterTemplateMissing';
 			return '';
 		}
@@ -209,7 +209,7 @@ class DoliComptaExpertLetter
 			$destdir = DOL_DATA_ROOT.'/dolicomptaexpert';
 		}
 		$destdir .= '/letters/'.((int) $client->id);
-		if (!dol_is_dir($destdir)) {
+		if (!(function_exists('dol_is_dir') ? dol_is_dir($destdir) : is_dir($destdir))) {
 			dol_mkdir($destdir);
 		}
 
