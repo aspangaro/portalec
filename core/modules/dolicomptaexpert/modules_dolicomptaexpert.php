@@ -21,7 +21,39 @@
  * \brief		Base class for the numbering models of client dossiers
  */
 
-require_once DOL_DOCUMENT_ROOT.'/core/modules/modules.php';
+// Load the Dolibarr ModeleNumRef base class when available
+if (!class_exists('ModeleNumRef')) {
+	$modeNumRefFile = DOL_DOCUMENT_ROOT.'/core/modules/modules.php';
+	if (file_exists($modeNumRefFile)) {
+		require_once $modeNumRefFile;
+	}
+}
+
+if (!class_exists('ModeleNumRef')) {
+	/**
+	 * Minimal fallback of the Dolibarr ModeleNumRef base class
+	 * (not present on every Dolibarr versions)
+	 */
+	abstract class ModeleNumRef
+	{
+		/**
+		 * @var string Error code (or message)
+		 */
+		public $error = '';
+
+		/**
+		 * Return version of the numbering model
+		 *
+		 * @return string Version string
+		 */
+		public function getVersion()
+		{
+			global $langs;
+			$langs->load('admin');
+			return $langs->transnoentities('NotAvailable');
+		}
+	}
+}
 
 /**
  * Base class of the numbering models for client dossiers
