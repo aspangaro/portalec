@@ -33,6 +33,8 @@ class mod_dolicomptaexpert_pacioli extends ModeleNumRefDossier
 	/**
 	 * @var string Model name
 	 */
+	public $position = 10;
+
 	public $name = 'Pacioli';
 
 	/**
@@ -54,7 +56,21 @@ class mod_dolicomptaexpert_pacioli extends ModeleNumRefDossier
 	public function info(Translate $langs): string
 	{
 		$langs->load('dolicomptaexpert@dolicomptaexpert');
-		return $langs->transnoentities('DoliComptaExpertNumberingPacioliDesc', $this->getExample());
+
+		$text = $langs->transnoentities('DoliComptaExpertNumberingPacioliDesc', $this->getExample());
+
+		// Inline parameters of the model, like the Mercure row of the invoice setup
+		$text .= '<br><br>';
+		$text .= '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/admin/setup.php', 1).'">';
+		$text .= '<input type="hidden" name="token" value="'.newToken().'">';
+		$text .= '<input type="hidden" name="action" value="setmodparams">';
+		$text .= '<input type="hidden" name="params_addon" value="mod_dolicomptaexpert_pacioli">';
+		$text .= $langs->transnoentities('DoliComptaExpertNumberingPacioliStart').' ';
+		$text .= '<input type="text" size="4" name="DOLICOMPTAEXPERT_PACIOLI_START" value="'.dolPrintHTMLForAttribute(getDolGlobalString('DOLICOMPTAEXPERT_PACIOLI_START', '1')).'">';
+		$text .= ' <input type="submit" class="button small" value="'.dolPrintHTMLForAttribute($langs->transnoentities('Save')).'">';
+		$text .= '</form>';
+
+		return $text;
 	}
 
 	/**

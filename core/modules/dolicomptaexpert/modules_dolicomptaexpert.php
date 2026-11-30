@@ -42,6 +42,17 @@ if (!class_exists('ModeleNumRef')) {
 		public $error = '';
 
 		/**
+		 * Return model name
+		 *
+		 * @param  ?Translate $langs Lang object
+		 * @return string Model name
+		 */
+		public function getName($langs = null)
+		{
+			return isset($this->name) ? $this->name : '';
+		}
+
+		/**
 		 * Return version of the numbering model
 		 *
 		 * @return string Version string
@@ -63,6 +74,21 @@ if (!class_exists('ModeleNumRef')) {
  */
 abstract class ModeleNumRefDossier extends ModeleNumRef
 {
+	/**
+	 * @var int Position of the model in the setup list (like the invoice models)
+	 */
+	public $position = 0;
+
+	/**
+	 * The model is always enabled (like the invoice numbering modules)
+	 *
+	 * @return bool True
+	 */
+	public function isEnabled()
+	{
+		return true;
+	}
+
 	/**
 	 * Return next value for a client dossier
 	 *

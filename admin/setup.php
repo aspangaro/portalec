@@ -86,7 +86,7 @@ if ($action == 'update' && ($user->admin || $user->hasRight('dolicomptaexpert', 
 }
 
 // Activate a numbering model (like the invoice module setup)
-if ($action == 'setaddon' && ($user->admin || $user->hasRight('dolicomptaexpert', 'setup'))) {
+if ($action == 'setmod' && ($user->admin || $user->hasRight('dolicomptaexpert', 'setup'))) {
 	$newAddonName = GETPOST('value', 'aZ09');
 
 	$addonFiles = array(
@@ -109,7 +109,7 @@ if ($action == 'setaddon' && ($user->admin || $user->hasRight('dolicomptaexpert'
 }
 
 // Save the parameters of a numbering model (inline in its row, like Mercure)
-if ($action == 'setparams' && ($user->admin || $user->hasRight('dolicomptaexpert', 'setup'))) {
+if ($action == 'setmodparams' && ($user->admin || $user->hasRight('dolicomptaexpert', 'setup'))) {
 	$paramsAddon = GETPOST('params_addon', 'aZ09');
 
 	$addonConstants = array(
@@ -175,84 +175,128 @@ print '<input type="submit" class="button" value="'.dolPrintHTMLForAttribute($la
 print '</div>';
 print '</form>';
 
-// Numbering models of the client dossiers (like the invoice module setup)
-print '<br>';
+// Numbering module (same code block as the invoice module setup)
 
-$selectedAddon = getDolGlobalString('DOLICOMPTAEXPERT_DOSSIER_ADDON', 'mod_dolicomptaexpert_pacioli');
-$addonFiles = array(
-	'mod_dolicomptaexpert_pacioli' => 'mod_dolicomptaexpert_pacioli.class.php',
-	'mod_dolicomptaexpert_savary' => 'mod_dolicomptaexpert_savary.class.php',
-	'mod_dolicomptaexpert_libre' => 'mod_dolicomptaexpert_libre.class.php',
-);
+print load_fiche_titre($langs->transnoentities("DoliComptaExpertNumberingModel"), '', '');
 
-print load_fiche_titre($langs->transnoentities('DoliComptaExpertNumberingModel'), '', '');
-
-print '<div class="div-table-responsive">';
+print '<div class="div-table-responsive-no-min">';
 print '<table class="noborder centpercent">';
 print '<tr class="liste_titre">';
-print '<th>'.$langs->transnoentities('Name').'</th>';
-print '<th>'.$langs->transnoentities('Description').'</th>';
-print '<th class="nowrap">'.$langs->transnoentities('Example').'</th>';
-print '<th class="center">'.$langs->transnoentities('Status').'</th>';
-print '<th class="center">'.$langs->transnoentities('Infos').'</th>';
-print '</tr>';
+print '<td>'.$langs->transnoentities("Name").'</td>';
+print '<td>'.$langs->transnoentities("Description").'</td>';
+print '<td class="nowrap">'.$langs->transnoentities("Example").'</td>';
+print '<td class="center" width="60">'.$langs->transnoentities("Status").'</td>';
+print '<td class="center" width="16">'.$langs->transnoentities("ShortInfo").'</td>';
+print '</tr>'."\n";
 
-// Sort models like declared in the engine list
-$addonList = array_keys(dolicomptaexpert_list_numbering_models());
-foreach ($addonList as $addonName) {
-	require_once __DIR__.'/../core/modules/dolicomptaexpert/'.$addonFiles[$addonName];
-	$addon = new $addonName();
-	$isAddonActive = ($selectedAddon === $addonName);
+clearstatcache();
 
-	print '<tr class="oddeven">';
-	print '<td>'.dolPrintLabel($addon->name).'</td>';
-	print '<td>';
-	print $addon->info($langs);
+$arrayofmodules = array();
 
-	// Parameters of the model, inline like the Mercure row of the invoice setup
-	if ($addonName == 'mod_dolicomptaexpert_pacioli') {
-		print '<br><br>';
-		print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/admin/setup.php', 1).'">';
-		print '<input type="hidden" name="token" value="'.newToken().'">';
-		print '<input type="hidden" name="action" value="setparams">';
-		print '<input type="hidden" name="params_addon" value="'.$addonName.'">';
-		print $langs->transnoentities('DoliComptaExpertNumberingPacioliStart').' ';
-		print '<input type="text" size="4" name="DOLICOMPTAEXPERT_PACIOLI_START" value="'.dolPrintHTMLForAttribute(getDolGlobalString('DOLICOMPTAEXPERT_PACIOLI_START', '1')).'">';
-		print ' <input type="submit" class="button small" value="'.dolPrintHTMLForAttribute($langs->transnoentities('Save')).'">';
-		print '</form>';
-	} elseif ($addonName == 'mod_dolicomptaexpert_savary') {
-		print '<br><br>';
-		print '<form method="POST" action="'.dol_buildpath('/dolicomptaexpert/admin/setup.php', 1).'">';
-		print '<input type="hidden" name="token" value="'.newToken().'">';
-		print '<input type="hidden" name="action" value="setparams">';
-		print '<input type="hidden" name="params_addon" value="'.$addonName.'">';
-		print $form->textwithpicto($langs->transnoentities('DoliComptaExpertNumberingSavaryMask'), $langs->transnoentities('DoliComptaExpertNumberingSavaryMaskHelp')).' ';
-		print '<input class="minwidth150" type="text" name="DOLICOMPTAEXPERT_SAVARY_MASK" value="'.dolPrintHTMLForAttribute(getDolGlobalString('DOLICOMPTAEXPERT_SAVARY_MASK', '{TTT}{AA}{0000}')).'">';
-		print ' &nbsp;'.$langs->transnoentities('DoliComptaExpertNumberingSavaryTTT').' ';
-		print '<input class="minwidth80" type="text" name="DOLICOMPTAEXPERT_SAVARY_TTT" value="'.dolPrintHTMLForAttribute(getDolGlobalString('DOLICOMPTAEXPERT_SAVARY_TTT', 'TTT')).'">';
-		print ' <input type="submit" class="button small" value="'.dolPrintHTMLForAttribute($langs->transnoentities('Save')).'">';
-		print '</form>';
+$dirmodels = array_merge(array('dolicomptaexpert/'), array());
+
+foreach ($dirmodels as $reldir) {
+	$dir = dol_buildpath($reldir."core/modules/dolicomptaexpert/");
+	if (is_dir($dir)) {
+		$handle = opendir($dir);
+		if (is_resource($handle)) {
+			while (($file = readdir($handle)) !== false) {
+				if (!is_dir($dir.$file) || (substr($file, 0, 1) != '.' && substr($file, 0, 3) != 'CVS')) {
+					$filebis = $file;
+					$classname = preg_replace('/(\.class)?\.php$/', '', $file);
+					// For compatibility
+					if (!is_file($dir.$filebis)) {
+						$filebis = $file."/".$file.".modules.php";
+						$classname = "mod_dolicomptaexpert_".$file;
+					}
+					if (is_readable($dir.$filebis) && (preg_match('/mod_/', $filebis) || preg_match('/mod_/', $classname)) && substr($filebis, dol_strlen($filebis) - 3, 3) == 'php') {
+						// Loading the numbering class
+						require_once $dir.$filebis;
+
+						$module = new $classname($db);
+
+						$arrayofmodules[] = $module;
+					}
+				}
+			}
+			closedir($handle);
+		}
 	}
-	print '</td>';
-	print '<td>'.dolPrintLabel($addon->getExample() ?: '&nbsp;').'</td>';
+}
 
-	// Status / activate toggle
-	print '<td class="center">';
-	if ($isAddonActive) {
-		print '<span class="dolicomptaexpert-badge dolicomptaexpert-badge-ok">'.$langs->transnoentities('Activated').'</span>';
-	} else {
-		print '<a class="reposition" href="'.dol_buildpath('/dolicomptaexpert/admin/setup.php', 1).'?action=setaddon&value='.$addonName.'&token='.newToken().'">';
-		print img_picto($langs->transnoentities('Disabled'), 'switch_off');
-		print '</a>';
+$arrayofmodules = dol_sort_array($arrayofmodules, 'position');
+
+foreach ($arrayofmodules as $module) {
+	$file = dol_strtolower($module->getName($langs));
+	if (!preg_match('/^mod_dolicomptaexpert_/', $file)) {
+		$file = 'mod_dolicomptaexpert_'.$file;
 	}
-	print '</td>';
 
-	// Infos: version of the model
-	print '<td class="center">';
-	print '<span class="opacitymedium">'.dolPrintLabel($addon->getVersion()).'</span>';
-	print '</td>';
+	// Show modules according to features level
+	if ($module->version == 'development' && getDolGlobalInt('MAIN_FEATURES_LEVEL') < 2) {
+		continue;
+	}
+	if ($module->version == 'experimental' && getDolGlobalInt('MAIN_FEATURES_LEVEL') < 1) {
+		continue;
+	}
 
-	print '</tr>';
+	if ($module->isEnabled()) {
+		print '<tr class="oddeven"><td width="100">';
+		print preg_replace('/\-.*$/', '', preg_replace('/mod_dolicomptaexpert_/', '', $module->getName($langs)));
+		print "</td><td>\n";
+		print $module->info($langs);
+		print '</td>';
+
+		// Show example of numbering module
+		print '<td class="nowrap">';
+		$tmp = $module->getExample();
+		if (preg_match('/^Error/', $tmp)) {
+			$langs->load("errors");
+			print '<div class="error">'.$langs->trans($tmp).'</div>';
+		} elseif ($tmp == 'NotConfigured') {
+			print '<span class="opacitymedium">'.$langs->trans($tmp).'</span>';
+		} else {
+			print $tmp;
+		}
+		print '</td>'."\n";
+
+		print '<td class="center">';
+		if (getDolGlobalString('DOLICOMPTAEXPERT_DOSSIER_ADDON') == $file || getDolGlobalString('DOLICOMPTAEXPERT_DOSSIER_ADDON').'.php' == $file) {
+			print img_picto($langs->transnoentities("Activated"), 'switch_on');
+		} else {
+			print '<a class="reposition" href="'.$_SERVER["PHP_SELF"].'?action=setmod&token='.newToken().'&value='.preg_replace('/\.php$/', '', $file).'" alt="'.$langs->transnoentities("Default").'">'.img_picto($langs->transnoentities("Disabled"), 'switch_off').'</a>';
+		}
+		print '</td>';
+
+		$htmltooltip = '';
+
+		$htmltooltip .= ''.$langs->transnoentities("Version").': <b>'.$module->getVersion().'</b><br>';
+		$nextval = $module->getNextValue(null, 'next');
+		if ("$nextval" != $langs->transnoentities("NotAvailable")) {  // Keep " on nextval
+			$htmltooltip .= $langs->transnoentities("DoliComptaExpertNumberingExample").': ';
+			if ($nextval) {
+				if (preg_match('/^Error/', $nextval) || $nextval == 'NotConfigured') {
+					$nextval = $langs->trans($nextval);
+				}
+				$htmltooltip .= $nextval.'<br>';
+			} else {
+				$htmltooltip .= $langs->transnoentities($module->error).'<br>';
+			}
+		}
+
+		print '<td class="center">';
+		print $form->textwithpicto('', $htmltooltip, 1, 'info');
+
+		if (getDolGlobalString('DOLICOMPTAEXPERT_DOSSIER_ADDON').'.php' == $file) {  // If module is the one used, we show existing errors
+			if (!empty($module->error)) {
+				dol_htmloutput_mesg($module->error, array(), 'error', 1);
+			}
+		}
+
+		print '</td>';
+
+		print "</tr>\n";
+	}
 }
 
 print '</table>';

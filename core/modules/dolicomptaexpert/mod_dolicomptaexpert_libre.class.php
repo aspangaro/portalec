@@ -32,6 +32,8 @@ class mod_dolicomptaexpert_libre extends ModeleNumRefDossier
 	/**
 	 * @var string Model name
 	 */
+	public $position = 30;
+
 	public $name = 'Libre';
 
 	/**
