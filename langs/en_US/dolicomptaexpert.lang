@@ -130,3 +130,20 @@ DoliComptaExpertErrNotConnected=This dossier is not connected to a Dolibarr inst
 DoliComptaExpertNoRevisionYet=No revision yet
 DoliComptaExpertRevisionAdvance=Advance status
 DoliComptaExpertRevisionStart=Start a revision
+
+# Numbering models of client dossiers
+DoliComptaExpertNumberingModel=Numbering model of client dossiers
+DoliComptaExpertNumberingPacioli=Pacioli (simple sequential)
+DoliComptaExpertNumberingPacioliDesc=Simple sequential numbering on 6 digits, with a configurable start value. Example: %s
+DoliComptaExpertNumberingPacioliStart=First number (Pacioli)
+DoliComptaExpertNumberingSavary=Savary (mask with establishment)
+DoliComptaExpertNumberingSavaryDesc=Incremental numbering based on a mask with the establishment code ({TTT}), the year ({AA}) and a counter ({0000} to {000000}). Example: %s
+DoliComptaExpertNumberingSavaryMask=Mask (Savary)
+DoliComptaExpertNumberingSavaryMaskHelp=Tokens: {TTT} = establishment code, {AA} = year on 2 digits, {0000} = counter on as many digits as zeros. Any other character is literal. Example: {TTT}{AA}{0000} gives AAAAYY0001 where AAAA is the establishment TTT.
+DoliComptaExpertNumberingSavaryTTT=Establishment code ({TTT})
+DoliComptaExpertNumberingExample=Example of the next reference
+DoliComptaExpertNumberingErrBadStart=The start number must be a positive value
+DoliComptaExpertNumberingErrCollision=The start number %s is lower than or equal to the last dossier created (%s)
+DoliComptaExpertNumberingErrNoCounter=The mask must contain a counter token like {0000}
+DoliComptaExpertNumberingErrMaskTooLong=The mask is too long
+DoliComptaExpertNumberingErrOverflow=The counter of the numbering model overflowed

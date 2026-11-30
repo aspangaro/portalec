@@ -83,7 +83,20 @@ class DoliComptaExpertClient extends CommonObject
 	{
 		global $conf;
 
-		$this->ref = !empty($this->ref) ? $this->ref : 'DCX'.dol_print_date(dol_now(), '%y%m%d%H%M%S');
+		// Reference from the selected numbering model (Pacioli, Savary, ...)
+		if (empty($this->ref)) {
+			require_once __DIR__.'/../core/modules/dolicomptaexpert/modules_dolicomptaexpert.php';
+			$numberingModel = dolicomptaexpert_get_numbering_model($this->db);
+			if ($numberingModel) {
+				$nextRef = $numberingModel->getNextValue($this, 'next');
+				if (is_string($nextRef) && $nextRef !== '' && $nextRef !== '-1') {
+					$this->ref = $nextRef;
+				}
+			}
+			if (empty($this->ref)) {
+				$this->ref = 'DCX'.dol_print_date(dol_now(), '%y%m%d%H%M%S');
+			}
+		}
 		$this->date_creation = dol_now();
 
 		$sqlFields = array(

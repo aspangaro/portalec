@@ -130,3 +130,20 @@ DoliComptaExpertErrNotConnected=Ce dossier n'est pas connecté à une instance D
 DoliComptaExpertNoRevisionYet=Aucune révision pour le moment
 DoliComptaExpertRevisionAdvance=Avancer le statut
 DoliComptaExpertRevisionStart=Démarrer une révision
+
+# Modèles de numérotation des dossiers clients
+DoliComptaExpertNumberingModel=Modèle de numérotation des dossiers clients
+DoliComptaExpertNumberingPacioli=Pacioli (séquentiel simple)
+DoliComptaExpertNumberingPacioliDesc=Numérotation séquentielle simple sur 6 chiffres, avec un numéro de départ paramétrable. Exemple : %s
+DoliComptaExpertNumberingPacioliStart=Premier numéro (Pacioli)
+DoliComptaExpertNumberingSavary=Savary (masque avec établissement)
+DoliComptaExpertNumberingSavaryDesc=Numérotation incrémentielle basée sur un masque avec le code établissement ({TTT}), l'année ({AA}) et un compteur ({0000} à {000000}). Exemple : %s
+DoliComptaExpertNumberingSavaryMask=Masque (Savary)
+DoliComptaExpertNumberingSavaryMaskHelp=Jetons : {TTT} = code établissement, {AA} = année sur 2 chiffres, {0000} = compteur sur autant de chiffres que de zéros. Tout autre caractère est littéral. Exemple : {TTT}{AA}{0000} donne AAAAYY0001 où AAAA vaut l'établissement TTT.
+DoliComptaExpertNumberingSavaryTTT=Code établissement ({TTT})
+DoliComptaExpertNumberingExample=Exemple de la prochaine référence
+DoliComptaExpertNumberingErrBadStart=Le numéro de départ doit être une valeur positive
+DoliComptaExpertNumberingErrCollision=Le numéro de départ %s est inférieur ou égal au dernier dossier créé (%s)
+DoliComptaExpertNumberingErrNoCounter=Le masque doit contenir un jeton compteur comme {0000}
+DoliComptaExpertNumberingErrMaskTooLong=Le masque est trop long
+DoliComptaExpertNumberingErrOverflow=Le compteur du modèle de numérotation a débordé

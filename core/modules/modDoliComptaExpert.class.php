@@ -112,6 +112,10 @@ class modDoliComptaExpert extends DolibarrModules
 			2 => array('DOLICOMPTAEXPERT_DEFAULT_TTL_LEDGER', 'chaine', '300', 'DoliComptaExpertDefaultTtlLedger', 0),
 			3 => array('DOLICOMPTAEXPERT_HTTP_TIMEOUT', 'chaine', '10', 'DoliComptaExpertHttpTimeout', 0),
 			4 => array('DOLICOMPTAEXPERT_LEDGER_PAGE_SIZE', 'chaine', '100', 'DoliComptaExpertLedgerPageSize', 0),
+			5 => array('DOLICOMPTAEXPERT_DOSSIER_ADDON', 'chaine', 'mod_dolicomptaexpert_pacioli', 'DoliComptaExpertNumberingModel', 0),
+			6 => array('DOLICOMPTAEXPERT_PACIOLI_START', 'chaine', '1', 'DoliComptaExpertNumberingPacioliStart', 0),
+			7 => array('DOLICOMPTAEXPERT_SAVARY_MASK', 'chaine', '{TTT}{AA}{0000}', 'DoliComptaExpertNumberingSavaryMask', 0),
+			8 => array('DOLICOMPTAEXPERT_SAVARY_TTT', 'chaine', 'TTT', 'DoliComptaExpertNumberingSavaryTTT', 0),
 		);
 
 		if (!isset($conf->dolicomptaexpert) || !is_object($conf->dolicomptaexpert)) {

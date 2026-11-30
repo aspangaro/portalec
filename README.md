@@ -80,3 +80,18 @@ The firm itself uses a classic Dolibarr as internal management, hosting the port
   balance et écritures consultables page par page.
 - **Thème** : couleurs du site DoliComptaPlus (teal #004D40, vert #4CAF50) via
   `css/dolicomptaexpert.css.php`.
+
+## Numérotation des dossiers
+
+Modèles de numérotation sur le même principe que les factures (Terre/Mercure/Mars),
+nommés d'après des figures de la comptabilité — `core/modules/dolicomptaexpert/` :
+
+- **Pacioli** (Luca Pacioli, père de la partie double) : séquentiel simple sur 6 chiffres,
+  numéro de départ paramétrable (`DOLICOMPTAEXPERT_PACIOLI_START`). Exemple : `000123`.
+- **Savary** (Jacques Savary, *Le Parfait Négociant*) : incrémentiel avec masque
+  `{TTT}{AA}{0000}` — code établissement, année 2 chiffres, compteur 4 à 6 chiffres
+  (`DOLICOMPTAEXPERT_SAVARY_MASK` / `_TTT`). Exemple : `LYO260001`.
+
+Le modèle est sélectionné dans la configuration du module (constante
+`DOLICOMPTAEXPERT_DOSSIER_ADDON`), appliqué à la création des dossiers, avec exemple
+de la prochaine référence affiché dans le setup.

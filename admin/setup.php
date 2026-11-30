@@ -64,6 +64,8 @@ if (!$user->admin && !$user->hasRight('dolicomptaexpert', 'setup')) {
 	accessforbidden();
 }
 
+require_once __DIR__.'/../core/modules/dolicomptaexpert/modules_dolicomptaexpert.php';
+
 $action = GETPOST('action', 'aZ09');
 
 /* Actions */
@@ -74,6 +76,10 @@ if ($action == 'update' && ($user->admin || $user->hasRight('dolicomptaexpert', 
 		'DOLICOMPTAEXPERT_DEFAULT_TTL_LEDGER' => max(0, GETPOSTINT('DOLICOMPTAEXPERT_DEFAULT_TTL_LEDGER')),
 		'DOLICOMPTAEXPERT_HTTP_TIMEOUT' => max(1, GETPOSTINT('DOLICOMPTAEXPERT_HTTP_TIMEOUT')),
 		'DOLICOMPTAEXPERT_LEDGER_PAGE_SIZE' => max(1, GETPOSTINT('DOLICOMPTAEXPERT_LEDGER_PAGE_SIZE')),
+		'DOLICOMPTAEXPERT_DOSSIER_ADDON' => GETPOST('DOLICOMPTAEXPERT_DOSSIER_ADDON', 'aZ09'),
+		'DOLICOMPTAEXPERT_PACIOLI_START' => max(1, GETPOSTINT('DOLICOMPTAEXPERT_PACIOLI_START')),
+		'DOLICOMPTAEXPERT_SAVARY_MASK' => preg_replace('/[^A-Za-z0-9\{\}]/', '', GETPOST('DOLICOMPTAEXPERT_SAVARY_MASK', 'nohtml')) ?: '{TTT}{AA}{0000}',
+		'DOLICOMPTAEXPERT_SAVARY_TTT' => dol_substr(preg_replace('/[^A-Za-z0-9]/', '', GETPOST('DOLICOMPTAEXPERT_SAVARY_TTT', 'alphanohtml')), 0, 3) ?: 'TTT',
 	);
 	foreach ($setupConstants as $setupKey => $setupValue) {
 		dolibarr_set_const($db, $setupKey, (string) $setupValue, 'chaine', 0, '', 0);
@@ -84,6 +90,8 @@ if ($action == 'update' && ($user->admin || $user->hasRight('dolicomptaexpert', 
 /* Views */
 
 llxHeader('', $langs->transnoentities('DoliComptaExpertSetup'));
+
+$form = new Form($db);
 
 print load_fiche_titre($langs->transnoentities('DoliComptaExpertSetup'), '', 'dolicomptaexpert_color@dolicomptaexpert');
 
@@ -109,6 +117,41 @@ foreach ($setupRows as $setupKey => $setupLabel) {
 	print '<tr class="oddeven">';
 	print '<td>'.$langs->transnoentities($setupLabel).'</td>';
 	print '<td><input type="number" name="'.$setupKey.'" value="'.dolPrintHTMLForAttribute($currentValue).'"></td>';
+	print '</tr>';
+}
+
+// Numbering model of the client dossiers (Pacioli, Savary, ...)
+$selectedAddon = getDolGlobalString('DOLICOMPTAEXPERT_DOSSIER_ADDON', 'mod_dolicomptaexpert_pacioli');
+print '<tr class="oddeven">';
+print '<td>'.$langs->transnoentities('DoliComptaExpertNumberingModel').'</td>';
+print '<td><select name="DOLICOMPTAEXPERT_DOSSIER_ADDON" class="flat">';
+foreach (dolicomptaexpert_list_numbering_models() as $addonKey => $addonLabel) {
+	print '<option value="'.$addonKey.'"'.($selectedAddon === $addonKey ? ' selected' : '').'>'.dolPrintLabel($addonLabel).'</option>';
+}
+print '</select></td>';
+print '</tr>';
+
+print '<tr class="oddeven">';
+print '<td>'.$langs->transnoentities('DoliComptaExpertNumberingPacioliStart').'</td>';
+print '<td><input type="number" name="DOLICOMPTAEXPERT_PACIOLI_START" value="'.dolPrintHTMLForAttribute(getDolGlobalString('DOLICOMPTAEXPERT_PACIOLI_START', '1')).'"></td>';
+print '</tr>';
+
+print '<tr class="oddeven">';
+print '<td>'.$form->textwithpicto($langs->transnoentities('DoliComptaExpertNumberingSavaryMask'), $langs->transnoentities('DoliComptaExpertNumberingSavaryMaskHelp')).'</td>';
+print '<td><input class="minwidth200" type="text" name="DOLICOMPTAEXPERT_SAVARY_MASK" value="'.dolPrintHTMLForAttribute(getDolGlobalString('DOLICOMPTAEXPERT_SAVARY_MASK', '{TTT}{AA}{0000}')).'"></td>';
+print '</tr>';
+
+print '<tr class="oddeven">';
+print '<td>'.$langs->transnoentities('DoliComptaExpertNumberingSavaryTTT').'</td>';
+print '<td><input class="minwidth100" type="text" name="DOLICOMPTAEXPERT_SAVARY_TTT" value="'.dolPrintHTMLForAttribute(getDolGlobalString('DOLICOMPTAEXPERT_SAVARY_TTT', 'TTT')).'"></td>';
+print '</tr>';
+
+// Example of the selected numbering model
+$exampleModel = dolicomptaexpert_get_numbering_model($db);
+if ($exampleModel) {
+	print '<tr class="oddeven">';
+	print '<td>'.$langs->transnoentities('DoliComptaExpertNumberingExample').'</td>';
+	print '<td>'.dolPrintLabel($exampleModel->getExample()).'</td>';
 	print '</tr>';
 }
 
