@@ -147,3 +147,7 @@ DoliComptaExpertNumberingErrCollision=Le numéro de départ %s est inférieur ou
 DoliComptaExpertNumberingErrNoCounter=Le masque doit contenir un jeton compteur comme {0000}
 DoliComptaExpertNumberingErrMaskTooLong=Le masque est trop long
 DoliComptaExpertNumberingErrOverflow=Le compteur du modèle de numérotation a débordé
+DoliComptaExpertSetupParameters=Paramètres généraux
+DoliComptaExpertNumberingLibre=Libre (référence libre)
+DoliComptaExpertNumberingLibreDesc=Numérotation libre : la référence du dossier est saisie manuellement sur le formulaire de création du dossier client.
+DoliComptaExpertNumberingAutoHelp=La référence est générée automatiquement par le modèle de numérotation sélectionné dans la configuration du module.

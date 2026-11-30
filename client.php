@@ -59,6 +59,7 @@ if (!$res) {
 require_once __DIR__.'/class/dolicomptaexpertclient.class.php';
 require_once __DIR__.'/class/dolicomptaexpertconnector.class.php';
 require_once __DIR__.'/lib/dolicomptaexpert.lib.php';
+require_once __DIR__.'/core/modules/dolicomptaexpert/modules_dolicomptaexpert.php';
 
 global $db, $langs, $user;
 
@@ -99,6 +100,7 @@ if ($action == 'add' || $action == 'update') {
 	$object->label = GETPOST('label', 'alphanohtml');
 	$object->siret = GETPOST('siret', 'alphanohtml');
 	$object->type = GETPOST('type', 'aZ09') == 'fec' ? 'fec' : 'dolibarr';
+	$object->ref = GETPOST('ref', 'alphanohtml');
 	$object->fk_user_collab = GETPOSTINT('fk_user_collab') ?: null;
 	$object->fiscalyear_start = GETPOST('fiscalyear_start', 'alphanohtml');
 	$object->fiscalyear_end = GETPOST('fiscalyear_end', 'alphanohtml');
@@ -116,7 +118,8 @@ if ($action == 'add' || $action == 'update') {
 	}
 
 	$isUrlRequired = ($object->type == 'dolibarr');
-	if ($object->label === '' || ($isUrlRequired && $object->dolibarr_url === '')) {
+	$isRefRequired = (getDolGlobalString('DOLICOMPTAEXPERT_DOSSIER_ADDON', 'mod_dolicomptaexpert_pacioli') == 'mod_dolicomptaexpert_libre' && $action == 'add');
+	if ($object->label === '' || ($isUrlRequired && $object->dolibarr_url === '') || ($isRefRequired && $object->ref === '')) {
 		setEventMessages($langs->transnoentities('ErrorFieldRequired', $langs->transnoentities('Label')), null, 'errors');
 		$action = ($action == 'add') ? 'create' : 'edit';
 	} else {
@@ -185,6 +188,23 @@ if ($action == 'create' || $action == 'edit') {
 	print load_fiche_titre(($action == 'create' ? $langs->transnoentities('DoliComptaExpertMenuNewClient') : $langs->transnoentities('DoliComptaExpertClient')), '', 'dolicomptaexpert_color@dolicomptaexpert');
 
 	print '<table class="border centpercent">';
+
+	$activeNumberingModel = dolicomptaexpert_get_numbering_model($db);
+	$nextRefExample = '';
+	if ($activeNumberingModel) {
+		$nextRefExample = (string) $activeNumberingModel->getNextValue($object, 'next');
+	}
+	$isLibreModel = is_object($activeNumberingModel) && get_class($activeNumberingModel) == 'mod_dolicomptaexpert_libre';
+
+	print '<tr><td'.($isLibreModel ? ' class="fieldrequired"' : '').'>'.$langs->transnoentities('DoliComptaExpertClientRef').'</td><td>';
+	if ($isLibreModel || $action == 'edit') {
+		print '<input class="minwidth200" type="text" name="ref" value="'.dolPrintHTMLForAttribute($object->ref ?: GETPOST('ref', 'alphanohtml')).'">';
+	} else {
+		print '<input type="hidden" name="ref" value="">';
+		print '<span class="opacitymedium">'.dolPrintLabel($nextRefExample !== '' ? $nextRefExample : '').'</span>';
+		print ' '.$form->textwithpicto('', $langs->transnoentities('DoliComptaExpertNumberingAutoHelp'));
+	}
+	print '</td></tr>';
 
 	print '<tr><td class="fieldrequired">'.$langs->transnoentities('DoliComptaExpertClientLabel').'</td><td>';
 	print '<input class="minwidth300" type="text" name="label" value="'.dolPrintHTMLForAttribute($object->label).'">';

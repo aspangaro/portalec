@@ -87,6 +87,7 @@ function dolicomptaexpert_list_numbering_models(): array
 	return array(
 		'mod_dolicomptaexpert_pacioli' => $langs->transnoentities('DoliComptaExpertNumberingPacioli'),
 		'mod_dolicomptaexpert_savary' => $langs->transnoentities('DoliComptaExpertNumberingSavary'),
+		'mod_dolicomptaexpert_libre' => $langs->transnoentities('DoliComptaExpertNumberingLibre'),
 	);
 }
 
@@ -103,6 +104,7 @@ function dolicomptaexpert_get_numbering_model(DoliDB $db): ?ModeleNumRefDossier
 	$addonFiles = array(
 		'mod_dolicomptaexpert_pacioli' => 'mod_dolicomptaexpert_pacioli.class.php',
 		'mod_dolicomptaexpert_savary' => 'mod_dolicomptaexpert_savary.class.php',
+		'mod_dolicomptaexpert_libre' => 'mod_dolicomptaexpert_libre.class.php',
 	);
 
 	if (!isset($addonFiles[$addonName])) {

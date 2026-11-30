@@ -147,3 +147,7 @@ DoliComptaExpertNumberingErrCollision=The start number %s is lower than or equal
 DoliComptaExpertNumberingErrNoCounter=The mask must contain a counter token like {0000}
 DoliComptaExpertNumberingErrMaskTooLong=The mask is too long
 DoliComptaExpertNumberingErrOverflow=The counter of the numbering model overflowed
+DoliComptaExpertSetupParameters=General parameters
+DoliComptaExpertNumberingLibre=Libre (free reference)
+DoliComptaExpertNumberingLibreDesc=Free numbering: the reference of the dossier is typed manually on the creation form of the client dossier.
+DoliComptaExpertNumberingAutoHelp=The reference is generated automatically by the numbering model selected in the module setup.
